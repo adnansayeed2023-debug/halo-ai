@@ -13,6 +13,7 @@ export interface Message {
   role: Role;
   content: string;
   attachments: Attachment[];
+  thinking?: string | null;
   model?: string | null;
   created_at: string;
 }
@@ -23,6 +24,7 @@ export interface Conversation {
   mode: string;
   model: string | null;
   pinned: boolean;
+  share_id?: string | null;
   updated_at: string;
 }
 
@@ -54,5 +56,6 @@ export type StreamEvent =
   | { type: "meta"; conversationId: string; userMessageId: string; title?: string }
   | { type: "text"; text: string }
   | { type: "status"; text: string }
+  | { type: "thinking"; text: string }
   | { type: "done"; messageId: string; title?: string }
   | { type: "error"; error: string };

@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Check, Copy, FileText, Pencil, RefreshCw, Volume2, VolumeX } from "lucide-react";
+import { Brain, Check, ChevronDown, Copy, FileText, Pencil, RefreshCw, Volume2, VolumeX } from "lucide-react";
 import { Markdown } from "./Markdown";
-import { Logo } from "../Logo";
+import { Logo, RingSpinner } from "../Logo";
 import { createClient } from "@/lib/supabase/client";
 import { speak, stopSpeaking } from "@/lib/speech";
 import type { Attachment } from "@/lib/types";
@@ -12,6 +12,7 @@ export interface UiMessage {
   role: "user" | "assistant";
   content: string;
   attachments: Attachment[];
+  thinking?: string;
   pending?: boolean; // streaming in progress
   status?: string; // e.g. "Searching the web…"
   error?: string;
@@ -70,6 +71,7 @@ export function MessageItem({
   const [speaking, setSpeaking] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(m.content);
+  const [showThoughts, setShowThoughts] = useState(false);
 
   const copy = async () => {
     await navigator.clipboard.writeText(m.content);
@@ -109,7 +111,7 @@ export function MessageItem({
           </div>
         ) : (
           m.content && (
-            <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-zinc-100 px-4 py-2.5 dark:bg-zinc-800">
+            <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-3xl rounded-br-lg bg-halo-600 px-4 py-2.5 text-white shadow-[0_6px_20px_-10px_rgba(90,73,230,.7)]">
               {m.content}
             </div>
           )
@@ -130,15 +132,31 @@ export function MessageItem({
     <div className="group flex animate-fadein gap-3">
       <div className="mt-0.5 shrink-0"><Logo size={28} /></div>
       <div className="min-w-0 flex-1">
-        {m.status && m.pending && <div className="mb-2 text-sm text-zinc-500 animate-pulse">{m.status}</div>}
+        {m.status && m.pending && (
+          <div className="mb-2 flex items-center gap-2 text-sm text-zinc-500"><RingSpinner size={16} /> {m.status}</div>
+        )}
+        {m.thinking && (
+          <div className="mb-3">
+            <button
+              onClick={() => setShowThoughts((v) => !v)}
+              className="flex items-center gap-1.5 rounded-full border border-zinc-200 px-3 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              aria-expanded={showThoughts}
+            >
+              <Brain size={13} className="text-gold-500" />
+              {m.pending && !m.content ? "Thinking" : "Thought process"}
+              <ChevronDown size={13} className={`transition ${showThoughts ? "rotate-180" : ""}`} />
+            </button>
+            {showThoughts && (
+              <div className="mt-2 max-h-72 overflow-y-auto whitespace-pre-wrap border-l-2 border-gold-400 pl-3 text-sm leading-relaxed text-zinc-500 scroll-thin">
+                {m.thinking}
+              </div>
+            )}
+          </div>
+        )}
         {m.content ? (
           <Markdown content={m.content + (m.pending ? " ▍" : "")} />
         ) : m.pending ? (
-          <div className="flex h-7 items-center gap-1">
-            {[0, 1, 2].map((i) => (
-              <span key={i} className="h-2 w-2 animate-bounce rounded-full bg-zinc-400" style={{ animationDelay: `${i * 0.15}s` }} />
-            ))}
-          </div>
+          !m.status && !m.thinking && <div className="flex h-7 items-center"><RingSpinner /></div>
         ) : null}
         {m.error && (
           <div className="mt-2 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">{m.error}</div>

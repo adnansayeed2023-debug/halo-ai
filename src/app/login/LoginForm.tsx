@@ -74,20 +74,21 @@ export default function LoginForm() {
   }
 
   const input =
-    "w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 outline-none focus:border-halo-500 focus:ring-2 focus:ring-halo-500/20 dark:border-zinc-700 dark:bg-zinc-900";
+    "w-full rounded-2xl border border-zinc-300 bg-white px-4 py-3 outline-none focus:border-halo-500 focus:ring-2 focus:ring-halo-500/20 dark:border-zinc-700 dark:bg-zinc-950";
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-sm">
-        <Link href="/" className="mb-8 flex items-center justify-center gap-2 text-xl font-semibold">
-          <Logo size={36} /> Halo AI
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4">
+      <div className="dusk-sky pointer-events-none absolute inset-0" />
+      <div className="relative w-full max-w-sm rounded-[32px] border border-zinc-200 bg-white/85 p-7 shadow-[0_30px_80px_-30px_rgba(20,18,58,.45)] backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/85">
+        <Link href="/" className="mb-6 flex items-center justify-center gap-2 font-display text-2xl font-bold tracking-tight">
+          <Logo size={36} /> Halo
         </Link>
         {!isConfigured && (
           <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-center text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
             Halo AI is launching soon. Sign-up opens once setup is finished.
           </div>
         )}
-        <h1 className="mb-6 text-center text-2xl font-bold">
+        <h1 className="mb-6 text-center font-display text-2xl font-bold tracking-tight">
           {mode === "signin" ? "Welcome back" : mode === "signup" ? "Create your account" : "Reset password"}
         </h1>
 
@@ -97,7 +98,7 @@ export default function LoginForm() {
               onClick={google}
               disabled={!isConfigured}
               type="button"
-              className="flex w-full items-center justify-center gap-3 rounded-xl border border-zinc-300 py-3 font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
+              className="flex w-full items-center justify-center gap-3 rounded-full border border-zinc-300 bg-white py-3 font-medium hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:bg-zinc-800"
             >
               <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden>
                 <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
@@ -133,7 +134,7 @@ export default function LoginForm() {
           {info && <p className="rounded-lg bg-green-50 p-3 text-sm text-green-700 dark:bg-green-950/50 dark:text-green-300">{info}</p>}
           <button
             disabled={loading || !isConfigured}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-halo-600 py-3 font-medium text-white hover:bg-halo-700 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-gold-400 py-3 font-semibold text-zinc-950 hover:bg-gold-300 disabled:opacity-50"
           >
             {loading && <Loader2 size={18} className="animate-spin" />}
             {mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Send reset link"}
@@ -145,13 +146,13 @@ export default function LoginForm() {
             <>
               <button className="hover:underline" onClick={() => setMode("reset")}>Forgot password?</button>
               <p>
-                No account? <button className="font-medium text-halo-600 hover:underline" onClick={() => setMode("signup")}>Sign up</button>
+                No account? <button className="font-medium text-halo-600 hover:underline dark:text-halo-400" onClick={() => setMode("signup")}>Sign up</button>
               </p>
             </>
           )}
           {mode !== "signin" && (
             <p>
-              Have an account? <button className="font-medium text-halo-600 hover:underline" onClick={() => setMode("signin")}>Sign in</button>
+              Have an account? <button className="font-medium text-halo-600 hover:underline dark:text-halo-400" onClick={() => setMode("signin")}>Sign in</button>
             </p>
           )}
         </div>

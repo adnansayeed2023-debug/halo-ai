@@ -1,12 +1,12 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronDown, Lock, PanelLeftOpen, SquarePen } from "lucide-react";
+import { Check, ChevronDown, Download, Link2, Lock, PanelLeftOpen, Share2, SquarePen, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { MODES, getMode } from "@/lib/modes";
 import { Sidebar } from "./Sidebar";
 import { Composer } from "./Composer";
 import { MessageItem, type UiMessage } from "./MessageItem";
-import { Logo } from "../Logo";
+import { HaloRing } from "../Logo";
 import type { AiModel, Attachment, Conversation, Profile, StreamEvent } from "@/lib/types";
 
 type ModelOpt = AiModel & { locked: boolean };
@@ -25,6 +25,10 @@ export default function ChatApp({ initialId }: { initialId: string | null }) {
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState("chat");
   const [webSearch, setWebSearch] = useState(false);
+  const [deepThink, setDeepThink] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareBusy, setShareBusy] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [banner, setBanner] = useState("");
   const abortRef = useRef<AbortController | null>(null);
@@ -45,7 +49,7 @@ export default function ChatApp({ initialId }: { initialId: string | null }) {
   const loadConversations = useCallback(async () => {
     const { data } = await supabase
       .from("conversations")
-      .select("id,title,mode,model,pinned,updated_at")
+      .select("id,title,mode,model,pinned,share_id,updated_at")
       .order("updated_at", { ascending: false })
       .limit(300);
     setConversations((data as Conversation[]) ?? []);
@@ -56,12 +60,12 @@ export default function ChatApp({ initialId }: { initialId: string | null }) {
     setLoadingMsgs(true);
     const { data, error } = await supabase
       .from("messages")
-      .select("id,role,content,attachments,created_at")
+      .select("id,role,content,attachments,thinking,created_at")
       .eq("conversation_id", id)
       .order("created_at", { ascending: true });
     setLoadingMsgs(false);
     if (error) { setBanner("Could not load this chat."); return; }
-    setMessages((data ?? []).map((m) => ({ id: m.id, role: m.role, content: m.content, attachments: m.attachments ?? [] })));
+    setMessages((data ?? []).map((m) => ({ id: m.id, role: m.role, content: m.content, attachments: m.attachments ?? [], thinking: m.thinking ?? undefined })));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -71,9 +75,11 @@ export default function ChatApp({ initialId }: { initialId: string | null }) {
     if (initialId) loadMessages(initialId);
     setSidebarOpen(window.innerWidth >= 1024);
     setWebSearch(localStorage.getItem("halo-web") === "1");
+    setDeepThink(localStorage.getItem("halo-think") === "1");
   }, [initialId, loadMe, loadConversations, loadMessages]);
 
   useEffect(() => localStorage.setItem("halo-web", webSearch ? "1" : "0"), [webSearch]);
+  useEffect(() => localStorage.setItem("halo-think", deepThink ? "1" : "0"), [deepThink]);
 
   // when opening an existing chat, adopt its mode
   useEffect(() => {
@@ -139,7 +145,7 @@ export default function ChatApp({ initialId }: { initialId: string | null }) {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...body, mode, model, webSearch }),
+        body: JSON.stringify({ ...body, mode, model, webSearch, deepThink }),
         signal: controller.signal,
       });
       if (!res.ok || !res.body) {
@@ -181,6 +187,8 @@ export default function ChatApp({ initialId }: { initialId: string | null }) {
             }
           } else if (ev.type === "text") {
             update((m) => ({ ...m, content: m.content + ev.text, status: undefined }));
+          } else if (ev.type === "thinking") {
+            update((m) => ({ ...m, thinking: (m.thinking ?? "") + ev.text }));
           } else if (ev.type === "status") {
             update((m) => ({ ...m, status: ev.text }));
           } else if (ev.type === "error") {
@@ -242,13 +250,43 @@ export default function ChatApp({ initialId }: { initialId: string | null }) {
     runStream({ action: "edit", conversationId: activeId, editMessageId: id, content }, asstTmp);
   }
 
+  const activeConv = conversations.find((c) => c.id === activeId);
+  const shareUrl = activeConv?.share_id && typeof window !== "undefined" ? `${window.location.origin}/share/${activeConv.share_id}` : "";
+
+  async function setSharing(enabled: boolean) {
+    if (!activeId) return;
+    setShareBusy(true);
+    const r = await fetch("/api/share", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ conversationId: activeId, enabled }),
+    });
+    const j = await r.json().catch(() => ({}));
+    setShareBusy(false);
+    if (!r.ok) { setBanner(j.error || "Could not update sharing."); return; }
+    setConversations((cs) => cs.map((c) => (c.id === activeId ? { ...c, share_id: j.shareId } : c)));
+  }
+
+  function exportChat() {
+    const title = activeConv?.title ?? "Halo chat";
+    const md = [`# ${title}`, ""]
+      .concat(messages.map((m) => `**${m.role === "user" ? "You" : "Halo"}:**\n\n${m.content}\n`))
+      .join("\n");
+    const url = URL.createObjectURL(new Blob([md], { type: "text/markdown;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${title.replace(/[^\w\u0980-\u09FF -]+/g, "").trim() || "halo-chat"}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   const currentModel = models.find((m) => m.id === model);
   const modeInfo = getMode(mode);
   const empty = messages.length === 0 && !loadingMsgs;
   const firstName = profile?.full_name?.split(" ")[0];
 
   return (
-    <div className="flex h-[100dvh] overflow-hidden">
+    <div className="flex h-[100dvh] overflow-hidden bg-zinc-50 dark:bg-zinc-950">
       {/* Sidebar */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={() => setSidebarOpen(false)} />
@@ -288,13 +326,13 @@ export default function ChatApp({ initialId }: { initialId: string | null }) {
             </>
           )}
           <div className="relative">
-            <button onClick={() => setModelMenu(!modelMenu)} className="flex items-center gap-1 rounded-lg px-3 py-2 text-lg font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800">
+            <button onClick={() => setModelMenu(!modelMenu)} className="flex items-center gap-1 rounded-full px-3 py-2 font-display text-lg font-bold tracking-tight hover:bg-zinc-200/70 dark:hover:bg-zinc-800">
               {currentModel?.label ?? "Halo AI"} <ChevronDown size={16} className="text-zinc-500" />
             </button>
             {modelMenu && (
               <>
                 <div className="fixed inset-0 z-10" onClick={() => setModelMenu(false)} />
-                <div className="absolute left-0 top-11 z-20 w-72 rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+                <div className="absolute left-0 top-12 z-20 w-72 rounded-3xl border border-zinc-200 bg-white p-1.5 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
                   {models.map((m) => (
                     <button
                       key={m.id}
@@ -304,11 +342,11 @@ export default function ChatApp({ initialId }: { initialId: string | null }) {
                     >
                       <div className="flex-1">
                         <div className="flex items-center gap-2 font-medium">
-                          {m.label} {m.locked && <span className="flex items-center gap-0.5 rounded bg-purple-100 px-1.5 text-[10px] font-semibold text-purple-700 dark:bg-purple-900/40 dark:text-purple-300"><Lock size={10} /> PRO</span>}
+                          {m.label} {m.locked && <span className="flex items-center gap-0.5 rounded-full bg-gold-200 px-1.5 text-[10px] font-semibold text-gold-600 dark:bg-gold-400/15 dark:text-gold-300"><Lock size={10} /> Pro</span>}
                         </div>
                         <div className="text-xs text-zinc-500">{m.description}</div>
                       </div>
-                      {m.id === model && <span className="mt-1 h-2 w-2 rounded-full bg-halo-500" />}
+                      {m.id === model && <Check size={16} className="mt-1 text-halo-600 dark:text-halo-400" />}
                     </button>
                   ))}
                   {models.length === 0 && <div className="p-3 text-sm text-zinc-500">No models available.</div>}
@@ -316,16 +354,66 @@ export default function ChatApp({ initialId }: { initialId: string | null }) {
               </>
             )}
           </div>
+          <div className="flex-1" />
+          {activeId && messages.length > 0 && !busy && (
+            <div className="relative flex items-center gap-1">
+              <button onClick={exportChat} className="rounded-full p-2 text-zinc-600 hover:bg-zinc-200/70 dark:text-zinc-300 dark:hover:bg-zinc-800" title="Save chat as a Markdown file">
+                <Download size={18} />
+              </button>
+              <button
+                onClick={() => setShareOpen((v) => !v)}
+                className="flex items-center gap-1.5 rounded-full border border-zinc-200 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+              >
+                <Share2 size={15} /> Share
+              </button>
+              {shareOpen && (
+                <>
+                  <div className="fixed inset-0 z-10" onClick={() => setShareOpen(false)} />
+                  <div className="absolute right-0 top-11 z-20 w-80 rounded-3xl border border-zinc-200 bg-white p-4 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+                    <div className="flex items-center justify-between">
+                      <div className="font-display text-lg font-bold">Share this chat</div>
+                      <button onClick={() => setShareOpen(false)} className="rounded-full p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800" aria-label="Close"><X size={16} /></button>
+                    </div>
+                    <p className="mt-1 text-sm text-zinc-500">Anyone with the link can read this chat. They can&apos;t reply or see your other chats.</p>
+                    {shareUrl ? (
+                      <>
+                        <div className="mt-3 flex items-center gap-2 rounded-2xl bg-zinc-100 p-2 dark:bg-zinc-800">
+                          <Link2 size={15} className="shrink-0 text-zinc-500" />
+                          <span className="truncate text-sm">{shareUrl}</span>
+                        </div>
+                        <div className="mt-3 flex gap-2">
+                          <button
+                            onClick={async () => { await navigator.clipboard.writeText(shareUrl); setCopiedLink(true); setTimeout(() => setCopiedLink(false), 1500); }}
+                            className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-gold-400 py-2 text-sm font-semibold text-zinc-950 hover:bg-gold-300"
+                          >
+                            {copiedLink ? <Check size={15} /> : <Link2 size={15} />} {copiedLink ? "Link copied" : "Copy link"}
+                          </button>
+                          <button disabled={shareBusy} onClick={() => setSharing(false)} className="rounded-full px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40">
+                            Stop sharing
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <button
+                        disabled={shareBusy}
+                        onClick={() => setSharing(true)}
+                        className="mt-3 w-full rounded-full bg-halo-600 py-2.5 text-sm font-semibold text-white hover:bg-halo-700 disabled:opacity-60"
+                      >
+                        {shareBusy ? "Creating link…" : "Create link"}
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
         </header>
 
         <div ref={scrollRef} onScroll={onScroll} className="scroll-thin flex-1 overflow-y-auto">
           {empty ? (
             <div className="mx-auto flex h-full max-w-3xl flex-col items-center justify-center px-4 pb-10 text-center">
-              <div className="relative mb-5">
-                <div className="halo-glow absolute -inset-10 opacity-70" />
-                <Logo size={60} />
-              </div>
-              <h1 className="text-2xl font-semibold sm:text-3xl">
+              <HaloRing className="mb-2 w-56 sm:w-72" />
+              <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
                 {firstName ? `Hi ${firstName}, how can I help?` : "How can I help you today?"}
               </h1>
               <div className="mt-6 flex flex-wrap justify-center gap-2">
@@ -333,7 +421,7 @@ export default function ChatApp({ initialId }: { initialId: string | null }) {
                   <button
                     key={m.id}
                     onClick={() => setMode(m.id)}
-                    className={`rounded-full border px-3 py-1.5 text-sm transition ${mode === m.id ? "border-halo-500 bg-halo-50 text-halo-700 dark:bg-halo-600/20 dark:text-halo-300" : "border-zinc-200 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"}`}
+                    className={`rounded-full border px-3.5 py-1.5 text-sm transition ${mode === m.id ? "border-halo-600 bg-halo-600 text-white" : "border-zinc-200 bg-white/60 hover:bg-white dark:border-zinc-700 dark:bg-zinc-900/60 dark:hover:bg-zinc-900"}`}
                   >
                     {m.emoji} {m.label}
                   </button>
@@ -345,7 +433,7 @@ export default function ChatApp({ initialId }: { initialId: string | null }) {
                     key={s}
                     onClick={() => send(s, [])}
                     disabled={busy}
-                    className="rounded-2xl border border-zinc-200 p-3 text-left text-sm text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-900"
+                    className="rounded-3xl border border-zinc-200 bg-white/70 p-4 text-left text-sm leading-snug text-zinc-700 transition hover:border-halo-400 hover:bg-white dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300 dark:hover:border-halo-500"
                   >
                     {s}
                   </button>
@@ -378,6 +466,8 @@ export default function ChatApp({ initialId }: { initialId: string | null }) {
             setMode={setMode}
             webSearch={webSearch}
             setWebSearch={setWebSearch}
+            deepThink={deepThink}
+            setDeepThink={setDeepThink}
             onSend={send}
             onStop={() => abortRef.current?.abort()}
           />

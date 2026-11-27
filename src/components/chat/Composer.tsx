@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, Globe, Loader2, Mic, MicOff, Paperclip, Square, X, FileText } from "lucide-react";
+import { ArrowUp, Brain, Globe, Loader2, Mic, MicOff, Paperclip, Square, X, FileText } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { getRecognition } from "@/lib/speech";
 import { MODES } from "@/lib/modes";
@@ -16,6 +16,8 @@ export function Composer({
   setMode,
   webSearch,
   setWebSearch,
+  deepThink,
+  setDeepThink,
   onSend,
   onStop,
 }: {
@@ -25,6 +27,8 @@ export function Composer({
   setMode: (m: string) => void;
   webSearch: boolean;
   setWebSearch: (v: boolean) => void;
+  deepThink: boolean;
+  setDeepThink: (v: boolean) => void;
   onSend: (text: string, attachments: Attachment[]) => void;
   onStop: () => void;
 }) {
@@ -106,7 +110,7 @@ export function Composer({
     <div className="mx-auto w-full max-w-3xl px-3 pb-3 sm:px-4 sm:pb-4">
       {error && <div className="mb-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">{error}</div>}
       <div
-        className="rounded-3xl border border-zinc-300 bg-white shadow-sm focus-within:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:focus-within:border-zinc-600"
+        className="rounded-[28px] border border-zinc-200 bg-white shadow-[0_12px_40px_-18px_rgba(20,18,58,.35)] transition focus-within:border-halo-400 dark:border-zinc-700 dark:bg-zinc-900 dark:focus-within:border-halo-500"
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => { e.preventDefault(); if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files); }}
       >
@@ -138,7 +142,7 @@ export function Composer({
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); }
           }}
-          placeholder={listening ? "Listening…" : "Message Halo AI"}
+          placeholder={listening ? "Listening…" : "Ask Halo anything"}
           className="block max-h-[220px] w-full resize-none bg-transparent px-4 pb-1 pt-3.5 outline-none placeholder:text-zinc-400"
           maxLength={30000}
         />
@@ -149,10 +153,19 @@ export function Composer({
           </button>
           <button
             onClick={() => setWebSearch(!webSearch)}
-            className={`flex items-center gap-1 rounded-full px-2.5 py-1.5 text-sm ${webSearch ? "bg-halo-50 text-halo-700 dark:bg-halo-600/20 dark:text-halo-400" : "text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"}`}
-            title="Search the web"
+            className={`flex items-center gap-1 rounded-full px-2.5 py-1.5 text-sm ${webSearch ? "bg-gold-200/70 text-gold-600 dark:bg-gold-400/15 dark:text-gold-300" : "text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"}`}
+            title="Search the web for fresh answers"
+            aria-pressed={webSearch}
           >
             <Globe size={16} /> <span className="hidden sm:inline">Search</span>
+          </button>
+          <button
+            onClick={() => setDeepThink(!deepThink)}
+            className={`flex items-center gap-1 rounded-full px-2.5 py-1.5 text-sm ${deepThink ? "bg-gold-200/70 text-gold-600 dark:bg-gold-400/15 dark:text-gold-300" : "text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"}`}
+            title="Think deeper before answering (slower, better for hard problems)"
+            aria-pressed={deepThink}
+          >
+            <Brain size={16} /> <span className="hidden sm:inline">Think</span>
           </button>
           <select
             value={mode}
@@ -167,14 +180,14 @@ export function Composer({
             {listening ? <MicOff size={18} /> : <Mic size={18} />}
           </button>
           {busy ? (
-            <button onClick={onStop} className="rounded-full bg-zinc-900 p-2 text-white dark:bg-white dark:text-zinc-900" title="Stop">
+            <button onClick={onStop} className="rounded-full bg-zinc-950 p-2.5 text-white dark:bg-zinc-100 dark:text-zinc-950" title="Stop">
               <Square size={18} fill="currentColor" />
             </button>
           ) : (
             <button
               onClick={submit}
               disabled={(!text.trim() && files.length === 0) || files.some((f) => f.uploading)}
-              className="rounded-full bg-zinc-900 p-2 text-white disabled:opacity-30 dark:bg-white dark:text-zinc-900"
+              className="rounded-full bg-gold-400 p-2.5 text-zinc-950 transition hover:bg-gold-300 disabled:bg-zinc-200 disabled:text-zinc-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-600"
               title="Send"
             >
               <ArrowUp size={18} />

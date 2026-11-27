@@ -26,6 +26,7 @@ const BodySchema = z.object({
   mode: z.string().max(30).optional(),
   model: z.string().max(80).optional(),
   webSearch: z.boolean().optional(),
+  deepThink: z.boolean().optional(),
 });
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"];
@@ -166,6 +167,7 @@ export async function POST(req: Request) {
 
   const adminExtra = await getSetting<string>(admin, "system_prompt_extra", "");
   const webSearch = body.webSearch ?? false;
+  const deepThink = body.deepThink ?? false;
   const system = buildSystemPrompt({
     mode,
     customInstructions: profile.custom_instructions,
@@ -184,6 +186,7 @@ export async function POST(req: Request) {
       send({ type: "meta", conversationId: conversationId!, userMessageId });
 
       let fullText = "";
+      let thinkingText = "";
       let inputTokens = 0;
       let outputTokens = 0;
       const sources = new Map<string, string>();
@@ -194,7 +197,8 @@ export async function POST(req: Request) {
         const s = anthropic.messages.stream(
           {
             model: model.id,
-            max_tokens: 8192,
+            max_tokens: deepThink ? 32000 : 8192,
+            ...(deepThink ? { thinking: { type: "adaptive", display: "summarized" } as Anthropic.ThinkingConfigAdaptive } : {}),
             system,
             messages: claudeMessages,
             ...(webSearch
@@ -207,8 +211,12 @@ export async function POST(req: Request) {
         for await (const ev of s) {
           if (ev.type === "content_block_start") {
             if (ev.content_block.type === "server_tool_use") send({ type: "status", text: "Searching the web…" });
+            if (ev.content_block.type === "thinking") send({ type: "status", text: "Thinking…" });
           } else if (ev.type === "content_block_delta") {
-            if (ev.delta.type === "text_delta") {
+            if (ev.delta.type === "thinking_delta") {
+              thinkingText += ev.delta.thinking;
+              send({ type: "thinking", text: ev.delta.thinking });
+            } else if (ev.delta.type === "text_delta") {
               fullText += ev.delta.text;
               send({ type: "text", text: ev.delta.text });
             } else if (ev.delta.type === "citations_delta") {
@@ -253,7 +261,7 @@ export async function POST(req: Request) {
       // ---- persist ----
       const { data: saved } = await admin
         .from("messages")
-        .insert({ conversation_id: conversationId, user_id: userId, role: "assistant", content: fullText, model: model.id })
+        .insert({ conversation_id: conversationId, user_id: userId, role: "assistant", content: fullText, thinking: thinkingText || null, model: model.id })
         .select("id")
         .single();
 

@@ -28,6 +28,7 @@ create table if not exists public.conversations (
   mode text not null default 'chat',
   model text,
   pinned boolean not null default false,
+  share_id uuid unique,             -- set when the owner shares a read-only link
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -40,6 +41,7 @@ create table if not exists public.messages (
   role text not null check (role in ('user','assistant')),
   content text not null default '',
   attachments jsonb not null default '[]'::jsonb,
+  thinking text,                    -- summarized reasoning when "Think deeper" is on
   model text,
   created_at timestamptz not null default now()
 );
@@ -72,6 +74,10 @@ create table if not exists public.app_settings (
   value jsonb not null,
   updated_at timestamptz not null default now()
 );
+
+-- columns added after the first release (safe on existing databases)
+alter table public.conversations add column if not exists share_id uuid unique;
+alter table public.messages add column if not exists thinking text;
 
 -- ---------- Seed data -------------------------------------------------
 

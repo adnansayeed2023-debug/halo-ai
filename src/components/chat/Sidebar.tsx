@@ -90,9 +90,9 @@ export function Sidebar({
   }
 
   return (
-    <aside className="flex h-full w-72 flex-col bg-zinc-50 dark:bg-zinc-900">
+    <aside className="flex h-full w-72 flex-col border-r border-zinc-200/70 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex items-center justify-between p-3">
-        <Link href="/" className="flex items-center gap-2 font-semibold"><Logo size={26} /> Halo AI</Link>
+        <Link href="/" className="flex items-center gap-2 font-display text-lg font-bold tracking-tight"><Logo size={28} /> Halo</Link>
         <div className="flex">
           <button onClick={onNew} className="rounded-lg p-2 hover:bg-zinc-200 dark:hover:bg-zinc-800" title="New chat"><SquarePen size={18} /></button>
           <button onClick={onClose} className="rounded-lg p-2 hover:bg-zinc-200 dark:hover:bg-zinc-800" title="Close sidebar"><PanelLeftClose size={18} /></button>
@@ -100,7 +100,7 @@ export function Sidebar({
       </div>
 
       <div className="px-3 pb-2">
-        <button onClick={onNew} className="mb-2 flex w-full items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:bg-zinc-800">
+        <button onClick={onNew} className="mb-3 flex w-full items-center justify-center gap-2 rounded-full bg-halo-600 px-3 py-2.5 text-sm font-semibold text-white shadow-[0_8px_24px_-10px_rgba(90,73,230,.8)] hover:bg-halo-700">
           <SquarePen size={16} /> New chat
         </button>
         <div className="relative">
@@ -109,7 +109,7 @@ export function Sidebar({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search chats"
-            className="w-full rounded-xl bg-zinc-200/60 py-2 pl-9 pr-8 text-sm outline-none focus:ring-2 focus:ring-halo-500/30 dark:bg-zinc-800"
+            className="w-full rounded-full bg-white py-2 pl-9 pr-8 text-sm outline-none ring-1 ring-zinc-200 focus:ring-2 focus:ring-halo-400 dark:bg-zinc-950 dark:ring-zinc-800"
           />
           {query && (
             <button onClick={() => setQuery("")} className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400"><X size={15} /></button>
@@ -125,7 +125,7 @@ export function Sidebar({
           <div key={label} className="mb-3">
             <div className="px-3 py-1.5 text-xs font-medium text-zinc-500">{label}</div>
             {items.map((c) => (
-              <div key={c.id} className={`group relative flex items-center rounded-lg ${c.id === activeId ? "bg-zinc-200 dark:bg-zinc-800" : "hover:bg-zinc-200/70 dark:hover:bg-zinc-800/70"}`}>
+              <div key={c.id} className={`group relative flex items-center rounded-xl ${c.id === activeId ? "bg-white shadow-sm dark:bg-zinc-800" : "hover:bg-white/60 dark:hover:bg-zinc-800/60"}`}>
                 {renaming === c.id ? (
                   <div className="flex w-full items-center gap-1 px-2 py-1">
                     <input
@@ -140,7 +140,7 @@ export function Sidebar({
                   </div>
                 ) : (
                   <button onClick={() => onSelect(c.id)} className="flex-1 truncate px-3 py-2 text-left text-sm">
-                    {c.pinned && <Pin size={12} className="mr-1 inline text-halo-500" />}
+                    {c.pinned && <Pin size={12} className="mr-1 inline text-gold-500" />}
                     {c.title}
                   </button>
                 )}
@@ -156,7 +156,7 @@ export function Sidebar({
                 {menu === c.id && (
                   <>
                     <div className="fixed inset-0 z-10" onClick={() => setMenu(null)} />
-                    <div className="absolute right-1 top-9 z-20 w-40 rounded-xl border border-zinc-200 bg-white p-1 text-sm shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
+                    <div className="absolute right-1 top-9 z-20 w-40 rounded-2xl border border-zinc-200 bg-white p-1 text-sm shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
                       <button onClick={() => togglePin(c)} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-800">
                         {c.pinned ? <PinOff size={15} /> : <Pin size={15} />} {c.pinned ? "Unpin" : "Pin"}
                       </button>
@@ -182,12 +182,12 @@ export function Sidebar({
               <span>Today</span><span>{usage.used} / {usage.limit}</span>
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
-              <div className="h-full rounded-full bg-gradient-to-r from-halo-500 to-purple-500" style={{ width: `${Math.min(100, (usage.used / Math.max(1, usage.limit)) * 100)}%` }} />
+              <div className="h-full rounded-full bg-gradient-to-r from-halo-500 to-gold-400" style={{ width: `${Math.min(100, (usage.used / Math.max(1, usage.limit)) * 100)}%` }} />
             </div>
           </div>
         )}
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-halo-500 to-purple-500 text-sm font-semibold text-white">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-halo-600 to-halo-400 text-sm font-semibold text-white">
             {(profile?.full_name || profile?.email || "?").charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0 flex-1">

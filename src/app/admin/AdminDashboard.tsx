@@ -96,7 +96,7 @@ function Overview() {
         <div className="flex h-48 items-end gap-1.5">
           {s.days.map((d) => (
             <div key={d.date} className="group relative flex flex-1 flex-col items-center justify-end">
-              <div className="w-full rounded-t-md bg-gradient-to-t from-halo-600 to-purple-500" style={{ height: `${(d.requests / max) * 100}%`, minHeight: d.requests ? 4 : 1 }} />
+              <div className="w-full rounded-t-md bg-gradient-to-t from-halo-600 to-halo-400" style={{ height: `${(d.requests / max) * 100}%`, minHeight: d.requests ? 4 : 1 }} />
               <div className="mt-1 text-[10px] text-zinc-500">{d.date.slice(8)}</div>
               <div className="pointer-events-none absolute -top-10 hidden whitespace-nowrap rounded bg-zinc-900 px-2 py-1 text-xs text-white group-hover:block">
                 {d.date}: {d.requests} req · {d.users} users
