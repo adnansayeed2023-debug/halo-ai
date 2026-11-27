@@ -5,6 +5,14 @@ export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
 
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    // Not set up yet: keep private pages behind the login page (which shows a setup notice)
+    const p = request.nextUrl.pathname;
+    if (p.startsWith("/chat") || p.startsWith("/settings") || p.startsWith("/admin")) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/login";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
     return response;
   }
 

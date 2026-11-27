@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient, createClient } from "./supabase/server";
 import type { Profile } from "./types";
+import { isConfigured } from "./config";
 
 function adminEmails(): string[] {
   return (process.env.ADMIN_EMAILS ?? "")
@@ -11,6 +12,7 @@ function adminEmails(): string[] {
 
 /** Returns the signed-in user and profile, or null. Promotes ADMIN_EMAILS to admin. */
 export async function getSession(): Promise<{ userId: string; email: string; profile: Profile } | null> {
+  if (!isConfigured || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
   const supabase = await createClient();
   const {
     data: { user },

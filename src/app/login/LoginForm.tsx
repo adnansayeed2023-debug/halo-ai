@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { Logo } from "@/components/Logo";
 import { Loader2 } from "lucide-react";
+import { isConfigured } from "@/lib/config";
 
 export default function LoginForm() {
   const params = useSearchParams();
@@ -81,6 +82,11 @@ export default function LoginForm() {
         <Link href="/" className="mb-8 flex items-center justify-center gap-2 text-xl font-semibold">
           <Logo size={36} /> Halo AI
         </Link>
+        {!isConfigured && (
+          <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-center text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+            Halo AI is launching soon. Sign-up opens once setup is finished.
+          </div>
+        )}
         <h1 className="mb-6 text-center text-2xl font-bold">
           {mode === "signin" ? "Welcome back" : mode === "signup" ? "Create your account" : "Reset password"}
         </h1>
@@ -89,6 +95,7 @@ export default function LoginForm() {
           <>
             <button
               onClick={google}
+              disabled={!isConfigured}
               type="button"
               className="flex w-full items-center justify-center gap-3 rounded-xl border border-zinc-300 py-3 font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
             >
@@ -125,7 +132,7 @@ export default function LoginForm() {
           {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/50 dark:text-red-300">{error}</p>}
           {info && <p className="rounded-lg bg-green-50 p-3 text-sm text-green-700 dark:bg-green-950/50 dark:text-green-300">{info}</p>}
           <button
-            disabled={loading}
+            disabled={loading || !isConfigured}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-halo-600 py-3 font-medium text-white hover:bg-halo-700 disabled:opacity-60"
           >
             {loading && <Loader2 size={18} className="animate-spin" />}
