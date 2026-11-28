@@ -409,11 +409,20 @@ export default function ChatApp({ initialId }: { initialId: string | null }) {
           )}
         </header>
 
-        <div ref={scrollRef} onScroll={onScroll} className="scroll-thin flex-1 overflow-y-auto">
+        <div ref={scrollRef} onScroll={onScroll} className="scroll-thin relative flex-1 overflow-y-auto">
+          {empty && (
+            <>
+              <div className="dusk-sky pointer-events-none absolute inset-0" />
+              <div className="stars" />
+            </>
+          )}
           {empty ? (
-            <div className="mx-auto flex h-full max-w-3xl flex-col items-center justify-center px-4 pb-10 text-center">
-              <HaloRing className="mb-2 w-56 sm:w-72" />
-              <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+            <div className="relative mx-auto flex h-full max-w-3xl flex-col items-center justify-center px-4 pb-10 text-center">
+              <div className="relative mb-4 flex flex-col items-center">
+                <HaloRing className="relative z-10 w-52 drop-shadow-[0_0_24px_rgba(242,193,78,.45)] sm:w-64" />
+                <div className="-mt-8 h-20 w-20 rounded-full bg-[radial-gradient(circle_at_40%_35%,#A99FFF,#4834C9)] shadow-[0_20px_60px_-10px_rgba(90,73,230,.8)] sm:h-24 sm:w-24" />
+              </div>
+              <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">
                 {firstName ? `Hi ${firstName}, how can I help?` : "How can I help you today?"}
               </h1>
               <div className="mt-6 flex flex-wrap justify-center gap-2">

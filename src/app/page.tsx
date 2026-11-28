@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BookOpen, Brain, Code2, FileText, Globe, Languages, Mic, PenLine, Share2 } from "lucide-react";
 import { Logo, HaloRing } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeProvider";
+import { HeroDemo } from "@/components/HeroDemo";
 
 const CAPABILITIES = [
   { icon: PenLine, title: "Write and rewrite", text: "Emails, CVs, captions and essays in the tone you need." },
@@ -15,10 +16,21 @@ const CAPABILITIES = [
   { icon: Share2, title: "Share a chat", text: "Send anyone a read-only link, or save the chat as a file." },
 ];
 
+const GREETINGS = [
+  { text: "হ্যালো", lang: "bn" },
+  { text: "Hello", lang: "en" },
+  { text: "مرحبا", lang: "ar" },
+  { text: "नमस्ते", lang: "hi" },
+  { text: "سلام", lang: "ur" },
+  { text: "Hola", lang: "es" },
+];
+
 export default function Home() {
   return (
     <main className="relative min-h-screen overflow-hidden">
-      <div className="dusk-sky pointer-events-none absolute inset-x-0 top-0 h-[780px]" />
+      {/* Sky */}
+      <div className="dusk-sky pointer-events-none absolute inset-x-0 top-0 h-[900px]" />
+      <div className="stars h-[900px]" />
 
       <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
         <Link href="/" className="flex items-center gap-2 font-display text-xl font-bold tracking-tight">
@@ -26,83 +38,103 @@ export default function Home() {
         </Link>
         <nav className="flex items-center gap-1">
           <ThemeToggle />
-          <Link href="/login" className="rounded-full px-4 py-2 text-sm font-medium hover:bg-zinc-200/70 dark:hover:bg-zinc-800">
+          <Link href="/login" className="rounded-full px-4 py-2 text-sm font-medium hover:bg-zinc-200/70 dark:hover:bg-white/10">
             Sign in
           </Link>
         </nav>
       </header>
 
-      <section className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-10 lg:grid-cols-[1.1fr_1fr] lg:pt-20">
+      {/* Hero */}
+      <section className="relative z-10 mx-auto grid max-w-6xl items-center gap-14 px-5 pb-16 pt-8 lg:grid-cols-[1.05fr_1fr] lg:pb-28 lg:pt-16">
         <div className="animate-rise">
-          <h1 className="font-display text-[2.75rem] font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-7xl">
+          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white/70 py-1 pl-1 pr-3 text-sm text-zinc-600 backdrop-blur dark:border-white/10 dark:bg-white/5 dark:text-zinc-300">
+            <span className="rounded-full bg-gold-400 px-2 py-0.5 text-xs font-semibold text-zinc-950">New</span>
+            Deep thinking and live code preview
+          </div>
+          <h1 className="font-display text-[2.9rem] font-extrabold leading-[0.98] tracking-[-0.035em] sm:text-[5.2rem]">
             Ask in Bangla, English or Arabic. Halo answers clearly.
           </h1>
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-zinc-600 dark:text-zinc-300">
+          <p className="mt-7 max-w-lg text-lg leading-relaxed text-zinc-600 dark:text-zinc-300">
             A free AI assistant for writing, studying, coding and everyday questions. It reads your files, searches the web and thinks harder when you need it to.
           </p>
-          <div className="mt-9 flex flex-wrap gap-3">
+          <div className="mt-10 flex flex-wrap items-center gap-3">
             <Link
               href="/login?signup=1"
-              className="rounded-full bg-gold-400 px-7 py-3.5 font-semibold text-zinc-950 shadow-[0_8px_30px_-6px_rgba(242,193,78,.6)] transition hover:bg-gold-300"
+              className="rounded-full bg-gold-400 px-8 py-4 font-semibold text-zinc-950 shadow-[0_10px_40px_-8px_rgba(242,193,78,.7)] transition hover:-translate-y-0.5 hover:bg-gold-300"
             >
               Start chatting free
             </Link>
             <Link
               href="/login"
-              className="rounded-full border border-zinc-300 px-7 py-3.5 font-medium transition hover:border-zinc-400 hover:bg-white/60 dark:border-zinc-700 dark:hover:bg-zinc-900"
+              className="rounded-full border border-zinc-300 px-7 py-4 font-medium transition hover:bg-white/70 dark:border-white/15 dark:hover:bg-white/10"
             >
               I have an account
             </Link>
           </div>
+          <p className="mt-5 text-sm text-zinc-500">No credit card. Works on your phone and computer.</p>
         </div>
 
-        {/* A real exchange, shown instead of a feature grid */}
         <div className="relative animate-rise [animation-delay:.15s]">
-          <HaloRing className="pointer-events-none absolute -top-16 left-1/2 w-[110%] -translate-x-1/2" />
-          <div className="relative mt-12 rounded-[28px] border border-zinc-200 bg-white/85 p-5 shadow-[0_30px_80px_-30px_rgba(20,18,58,.45)] backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/85 sm:p-6">
-            <div className="ml-auto w-fit max-w-[85%] rounded-3xl rounded-br-lg bg-halo-600 px-4 py-3 text-white">
-              আমার বসকে একটা ইমেইল লিখে দাও, কাল জ্বরের জন্য অফিসে আসতে পারব না
-            </div>
-            <div className="mt-5 flex gap-3">
-              <div className="shrink-0"><Logo size={30} /></div>
-              <div className="text-[15px] leading-relaxed text-zinc-800 dark:text-zinc-200">
-                <p className="font-semibold">Subject: Sick leave for tomorrow</p>
-                <p className="mt-2">Dear Mr. Rahman,</p>
-                <p className="mt-2">
-                  I have a fever and won&apos;t be able to come to the office tomorrow. I&apos;ll keep my phone on for anything urgent and will catch up as soon as I&apos;m back.
-                </p>
-                <p className="mt-2">Thank you for understanding,<br />Rafi</p>
-                <p className="mt-3 text-sm text-zinc-500">Want a Bangla version too?</p>
-              </div>
-            </div>
+          {/* The signature: a halo floating over the conversation */}
+          <HaloRing className="pointer-events-none absolute -top-12 left-1/2 w-[105%] -translate-x-1/2 drop-shadow-[0_0_30px_rgba(242,193,78,.45)]" />
+          <div className="pointer-events-none absolute -inset-10 rounded-full bg-halo-600/20 blur-3xl dark:bg-halo-500/25" />
+          <div className="relative z-10 mt-20">
+            <HeroDemo />
           </div>
         </div>
       </section>
 
-      <section className="relative z-10 mx-auto max-w-6xl px-5 pb-24">
-        <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">What you can do with Halo</h2>
-        <ul className="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-          {CAPABILITIES.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="flex gap-4 border-t border-zinc-200 pt-6 dark:border-zinc-800">
-              <Icon size={22} className="mt-0.5 shrink-0 text-halo-600 dark:text-halo-400" />
-              <div>
-                <div className="font-semibold">{title}</div>
-                <p className="mt-1 text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400">{text}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
+      {/* Languages */}
+      <section className="relative z-10 border-y border-zinc-200/80 bg-white/40 py-10 backdrop-blur dark:border-white/10 dark:bg-white/[0.03]">
+        <div className="mx-auto max-w-6xl px-5">
+          <p className="text-center text-sm text-zinc-500">Halo understands you in the language you think in</p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-10 gap-y-3">
+            {GREETINGS.map((g) => (
+              <span key={g.text} lang={g.lang} className="font-display text-3xl font-bold text-zinc-300 transition hover:text-gold-500 dark:text-zinc-700 dark:hover:text-gold-400 sm:text-4xl">
+                {g.text}
+              </span>
+            ))}
+          </div>
+        </div>
       </section>
 
-      <section className="relative z-10 mx-5 mb-16 overflow-hidden rounded-[32px] bg-zinc-950 px-6 py-14 text-center text-zinc-50 sm:mx-auto sm:max-w-6xl dark:bg-zinc-900">
-        <HaloRing className="pointer-events-none absolute -top-6 left-1/2 w-[360px] -translate-x-1/2 opacity-80" />
-        <h2 className="relative mt-24 font-display text-3xl font-bold tracking-tight sm:text-5xl">Your next question deserves a clear answer.</h2>
-        <Link href="/login?signup=1" className="relative mt-8 inline-block rounded-full bg-gold-400 px-7 py-3.5 font-semibold text-zinc-950 hover:bg-gold-300">
+      {/* Capabilities */}
+      <section className="relative z-10 mx-auto max-w-6xl px-5 py-24">
+        <div className="grid gap-12 lg:grid-cols-[0.8fr_2fr]">
+          <h2 className="font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+            One assistant for the whole day.
+          </h2>
+          <ul className="grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+            {CAPABILITIES.map(({ icon: Icon, title, text }) => (
+              <li key={title}>
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-halo-600/10 text-halo-600 ring-1 ring-halo-600/15 dark:bg-halo-500/15 dark:text-halo-400 dark:ring-halo-400/20">
+                  <Icon size={20} />
+                </span>
+                <div className="mt-4 font-semibold">{title}</div>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Closing */}
+      <section className="relative z-10 mx-5 mb-16 overflow-hidden rounded-[40px] bg-zinc-950 px-6 pb-16 pt-28 text-center text-zinc-50 ring-1 ring-white/10 sm:mx-auto sm:max-w-6xl">
+        <div className="stars-always pointer-events-none absolute inset-0" />
+        <div className="horizon pointer-events-none absolute inset-x-0 bottom-0 h-2/3" />
+        <HaloRing className="pointer-events-none absolute left-1/2 top-6 w-[300px] -translate-x-1/2 drop-shadow-[0_0_30px_rgba(242,193,78,.5)]" />
+        <h2 className="relative mx-auto max-w-3xl font-display text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
+          Your next question deserves a clear answer.
+        </h2>
+        <Link
+          href="/login?signup=1"
+          className="relative mt-10 inline-block rounded-full bg-gold-400 px-8 py-4 font-semibold text-zinc-950 shadow-[0_10px_40px_-8px_rgba(242,193,78,.7)] transition hover:-translate-y-0.5 hover:bg-gold-300"
+        >
           Start chatting free
         </Link>
       </section>
 
-      <footer className="relative z-10 border-t border-zinc-200 py-8 text-center text-sm text-zinc-500 dark:border-zinc-800">
+      <footer className="relative z-10 py-8 text-center text-sm text-zinc-500">
         © {new Date().getFullYear()} Halo AI. Halo can make mistakes, so double-check important information.
       </footer>
     </main>
